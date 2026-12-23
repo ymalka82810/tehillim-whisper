@@ -1,0 +1,45 @@
+# The Tehillim site on Firebase Hosting (project malka-apps, the site in firebase.json): https://malka-tehillim.web.app
+# No stored Google key: Google trusts the OIDC token of this repository's main branch (Workload Identity Federation)
+# and lets it act as github-hosting@malka-apps, an account that may only publish sites.
+# GitHub Pages keeps serving the recordings (audio/, audio-chumash/), which every installed APK reads from there. Don't turn it off.
+name: Deploy the site to Firebase Hosting
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['**.md', 'android/**', 'audio*/**', 'scripts/audio/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: site
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    # main only, also when run by hand
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: node scripts/build-site.mjs
+
+      - id: auth
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: projects/141711225817/locations/global/workloadIdentityPools/github/providers/repos
+          service_account: github-hosting@malka-apps.iam.gserviceaccount.com
+
+      - name: Deploy to Firebase Hosting
+        run: |
+          SITE=$(jq -r .hosting.site firebase.json)
+          npx --yes firebase-tools@16 hosting:sites:get "$SITE" --project malka-apps --non-interactive >/dev/null 2>&1 \
+            || npx --yes firebase-tools@16 hosting:sites:create "$SITE" --project malka-apps --non-interactive
+          npx --yes firebase-tools@16 deploy --only hosting --project malka-apps --non-interactive
+          echo "### https://$SITE.web.app" >> "$GITHUB_STEP_SUMMARY"

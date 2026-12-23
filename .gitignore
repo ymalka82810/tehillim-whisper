@@ -1,5 +1,6 @@
 node_modules/
 www/
+site/
 *.keystore
 *.jks
 scripts/audio/.cache/
