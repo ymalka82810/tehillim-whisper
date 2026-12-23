@@ -345,7 +345,8 @@ function bindChain() {
 // Every verse is pre-rendered (scripts/audio/render.py) with its stress taken from the te'amim.
 // A chapter is one file, its clips back to back (clip 0 announces the chapter); <audio>/index.json has their lengths.
 // The APK ships a few chapters (index.bundled); the rest download in the background and stay in the Cache API.
-const AUDIO_REMOTE = native ? `https://ymalka82810.github.io/tehillim-whisper/${meta.audio}` : meta.audio;
+// The recordings (over 200 MB) are served only by GitHub Pages; the APK and the Firebase Hosting site read them from there.
+const AUDIO_REMOTE = native || location.hostname.endsWith('.web.app') ? `https://ymalka82810.github.io/tehillim-whisper/${meta.audio}` : meta.audio;
 const AUDIO_CACHE = meta.audioCache;
 const RECORDED = { liat: 'ליאת (אישה)', omer: 'עומר (גבר)' };
 const canPlayOpus = !!new Audio().canPlayType('audio/ogg; codecs=opus');

@@ -1,0 +1,20 @@
+{
+  "hosting": {
+    "site": "malka-tehillim",
+    "public": "site",
+    "ignore": [
+      "**/.*"
+    ],
+    "headers": [
+      {
+        "source": "**",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache"
+          }
+        ]
+      }
+    ]
+  }
+}
